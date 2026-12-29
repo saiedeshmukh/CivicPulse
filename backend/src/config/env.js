@@ -40,4 +40,18 @@ const env = {
   AI_RATE_LIMIT_MAX: Math.max(5, Number(process.env.AI_RATE_LIMIT_MAX) || 25)
 };
 
+// In production, refuse to run on local dev defaults: a deployed API must
+// have a real database and a real JWT secret configured explicitly.
+if (env.NODE_ENV === "production") {
+  const missing = [];
+  if (!process.env.MONGO_URI && !process.env.MONGODB_URI) missing.push("MONGO_URI");
+  if (!process.env.JWT_SECRET) missing.push("JWT_SECRET");
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required production environment variable(s): ${missing.join(", ")}. ` +
+        "Set them in backend/.env or the host's env settings (see backend/.env.example)."
+    );
+  }
+}
+
 module.exports = env;
